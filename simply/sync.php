@@ -41,8 +41,12 @@ foreach (($json['bilder'] ?? []) as $k => $p) {
     $b = gn_get($p);
     if ($b !== null && strlen($b) > 100) { gn_put("$dir/$p", $b); $hämtade++; } else { $fel++; }
 }
-foreach (['logo.png', 'logo-dark.png'] as $f) {
-    if (!is_file("$dir/$f") || (time() - filemtime("$dir/$f")) > 86400) {
+// Fasta filer (logotyper, ikoner). Listan hämtas från GitHub (static.txt) så att nya filer kommer med automatiskt.
+$static = ['logo.png', 'logo-dark.png'];
+$list = gn_get('static.txt');
+if ($list !== null) foreach (preg_split('/\s+/', trim($list)) as $f) if (preg_match('/^[A-Za-z0-9._-]+$/', $f)) $static[] = $f;
+foreach (array_unique($static) as $f) {
+    if (!is_file("$dir/$f") || (time() - filemtime("$dir/$f")) > 3600) {
         $b = gn_get($f); if ($b !== null) gn_put("$dir/$f", $b);
     }
 }

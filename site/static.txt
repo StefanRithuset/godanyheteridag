@@ -1,0 +1,7 @@
+logo.png
+logo-dark.png
+apple-touch-icon.png
+favicon.png
+icon-192.png
+icon-512.png
+manifest.webmanifest

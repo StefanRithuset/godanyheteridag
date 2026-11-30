@@ -18,6 +18,10 @@ SITE = os.path.join(ROOT, "site")
 OLD = 'im&&/^[A-Za-z0-9]{8,64}$/.test(im)?`<img class="pic" src="/_blob/${im}"'
 NEW = 'im&&/^(img\\/[A-Za-z0-9._-]+|[A-Za-z0-9]{8,64})$/.test(im)?`<img class="pic" src="${im.startsWith("img/")?im:"/_blob/"+im}"'
 
+ICONS = ('<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
+         '<link rel="icon" type="image/png" href="favicon.png">\n'
+         '<link rel="manifest" href="manifest.webmanifest">')
+
 def build_index(src):
     html = open(src, encoding="utf-8").read()
     # Artefaktens fil kan vara inlindad i ett yttre dokument: ta ut den inre sidan.
@@ -29,6 +33,8 @@ def build_index(src):
         html = html.replace(OLD, NEW)
     elif NEW not in html:
         sys.exit("FEL: hittade inte bildkoden i index.html – sidan har ändrats, anpassa tools/build_site.py")
+    if 'rel="apple-touch-icon"' not in html:
+        html = html.replace("</title>", "</title>\n" + ICONS, 1)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
 
 def build_news(src):
