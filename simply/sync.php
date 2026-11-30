@@ -13,7 +13,7 @@ function gn_get(string $path): ?string {
     if (function_exists('curl_init')) {
         $c = curl_init($url);
         curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 30, CURLOPT_USERAGENT => 'godanyheteridag-sync']);
-        $b = curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
+        $b = curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE);
         return ($b !== false && $code === 200) ? $b : null;
     }
     $b = @file_get_contents($url);
