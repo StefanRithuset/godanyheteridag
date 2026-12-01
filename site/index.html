@@ -100,7 +100,7 @@ details ol{padding-left:20px;margin:4px 0 14px}
 {
 const CATS=[["alla","Alla"],["framsteg","Framsteg"],["upptackt","Upptäckter"],["natur","Natur"],["halsa","Hälsa"],["medmansklighet","Medmänsklighet"]];
 const catMap=Object.fromEntries(CATS);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
 const paras=b=>(Array.isArray(b)?b:typeof b==="string"?b.split(/\n\s*\n/):[]).map(s=>String(s).trim()).filter(Boolean);
 const fmt=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})}catch(e){return d}};
@@ -226,7 +226,7 @@ renderTabs();
 window.__gnPreview=d=>{days=d;cur=d[0].date;render()};
 (async()=>{
  try{const r=await fetch("news.json",{cache:"no-store"});if(r.ok){const j=await r.json();const d=Array.isArray(j&&j.days)?j.days.filter(x=>x&&typeof x.date==="string"):[];if(j&&j.bilder&&typeof j.bilder==="object"){const m={};for(const k in j.bilder)if(typeof j.bilder[k]==="string")m[k]=j.bilder[k];imgs=m}if(d.length&&!days.length){days=d.sort((a,b)=>a.date<b.date?1:-1);cur=days[0].date;render()}}}catch(e){}
- db=await window.claude?.use?.("db");
+ db=await (window.claude&&window.claude.use?window.claude.use("db"):null);
  if(!db){if(!days.length)$("status").textContent="Nyheterna kunde inte laddas just nu. Försök igen om en stund.";return}
  const timer=setTimeout(()=>{if(!days.length)$("status").textContent="Nyheterna går inte att nå just nu. Försök igen om en stund."},10000);
  window.claude.use("assets").then(a=>{assets=a||null;if(assets&&days.length)render()}).catch(()=>{});
@@ -237,7 +237,7 @@ window.__gnPreview=d=>{days=d;cur=d[0].date;render()};
   const nd=snap.docs.map(d=>d.data()).filter(d=>d&&typeof d.date==="string");
   if(!nd.length&&days.length)return;
   days=nd;
-  if(keepLatest)cur=days[0]?.date||null;
+  if(keepLatest)cur=(days[0]&&days[0].date)||null;
   if(!days.length){$("status").hidden=false;$("status").textContent="Första utgåvan kommer i morgon bitti.";$("list").innerHTML="";return}
   render();
  },err=>{clearTimeout(timer);$("status").textContent="Kunde inte hämta nyheterna just nu."});

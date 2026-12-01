@@ -22,6 +22,12 @@ ICONS = ('<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
          '<link rel="icon" type="image/png" href="favicon.png">\n'
          '<link rel="manifest" href="manifest.webmanifest">')
 
+COMPAT = [
+    ('String(s??"")', 'String(s==null?"":s)'),
+    ('window.claude?.use?.("db")', '(window.claude&&window.claude.use?window.claude.use("db"):null)'),
+    ('days[0]?.date||null', '(days[0]&&days[0].date)||null'),
+]
+
 def build_index(src):
     html = open(src, encoding="utf-8").read()
     # Artefaktens fil kan vara inlindad i ett yttre dokument: ta ut den inre sidan.
@@ -33,6 +39,9 @@ def build_index(src):
         html = html.replace(OLD, NEW)
     elif NEW not in html:
         sys.exit("FEL: hittade inte bildkoden i index.html – sidan har ändrats, anpassa tools/build_site.py")
+    # Äldre Safari (iPad med iOS 12/13) förstår inte ?? och ?. – byt mot äldre skrivsätt.
+    for a, b in COMPAT:
+        html = html.replace(a, b)
     if 'rel="apple-touch-icon"' not in html:
         html = html.replace("</title>", "</title>\n" + ICONS, 1)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
