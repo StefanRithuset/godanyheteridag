@@ -42,6 +42,10 @@ def build_index(src):
     # Äldre Safari (iPad med iOS 12/13) förstår inte ?? och ?. – byt mot äldre skrivsätt.
     for a, b in COMPAT:
         html = html.replace(a, b)
+    share = open(os.path.join(ROOT, "tools", "share.html"), encoding="utf-8").read()
+    if "sharebtn" not in html:
+        i = html.rfind("</body>")
+        html = html[:i] + share + html[i:]
     if 'rel="apple-touch-icon"' not in html:
         html = html.replace("</title>", "</title>\n" + ICONS, 1)
     open(os.path.join(SITE, "index.html"), "w", encoding="utf-8").write(html)
